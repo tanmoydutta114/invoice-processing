@@ -122,6 +122,27 @@ export class ApiUtility {
     const normalized = message.toLowerCase();
     return normalized.includes('429') || normalized.includes('rate limit');
   }
+  static isServiceUnavailableError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') {
+      return false;
+    }
+
+    const err = error as {
+      status?: number | string;
+      code?: number | string;
+      message?: string;
+      response?: {
+        status?: number | string;
+      };
+    };
+
+    return (
+      Number(err.status) === 503 ||
+      Number(err.code) === 503 ||
+      Number(err.response?.status) === 503 ||
+      /\b503\b/.test(err.message ?? '')
+    );
+  }
 
   static isHardQuotaError(message: string): boolean {
     const normalized = message.toLowerCase();

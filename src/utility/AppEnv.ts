@@ -21,4 +21,8 @@ export default class EnvConfig {
   static get geminiModel() {
     return process.env.GEMINI_MODEL ?? '';
   }
+
+  static get geminiSecondaryModel() {
+    return process.env.GEMINI_SECONDARY_MODEL ?? '';
+  }
 }

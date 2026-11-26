@@ -28,10 +28,12 @@ export class InvoiceService {
 
     Logger.info(`Downloaded file from GCS. Size: ${base64.length} bytes, MIME type: ${mimeType}`);
 
-    const {invoiceDate:extractedRawInvoice, usageMetadata} = await GeminiService.extractInvoiceData(base64, mimeType, {
-      apiKey: EnvConfig.geminiApiKey,
-      model: EnvConfig.geminiModel,
-    });
+    const { invoiceDate: extractedRawInvoice, usageMetadata } =
+      await GeminiService.extractInvoiceData(base64, mimeType, {
+        apiKey: EnvConfig.geminiApiKey,
+        model: EnvConfig.geminiModel,
+        modelSecondary: EnvConfig.geminiSecondaryModel,
+      });
 
     Logger.info('Extracted Invoice Data:', extractedRawInvoice);
     Logger.info('Usage details from Gemini API response', usageMetadata);

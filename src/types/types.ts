@@ -3,6 +3,7 @@ import { InvoiceData, VerificationStatus } from './Invoice.js';
 export interface ExtractInvoiceOptions {
   apiKey: string;
   model?: string;
+  modelSecondary?: string;
   maxRetries?: number;
   initialBackoffMs?: number;
 }
