@@ -104,7 +104,7 @@ export interface InvoiceDraft {
   file: FileMeta;
 }
 
-export type VerificationStatus = 'VALID' | 'QR_MISMATCH' | 'TAMPERED';
+export type VerificationStatus = 'VALID' | 'QR_MISMATCH' | 'TAMPERED' | 'MISSING_PRODUCTS';
 
 export interface VerificationResult {
   status: VerificationStatus;

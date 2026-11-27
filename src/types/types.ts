@@ -20,7 +20,7 @@ export interface ProcessFromGcsOptions {
 
 export interface ProcessFromGcsResult {
   data: InvoiceData;
-  verificationStatus: 'VALID' | 'QR_MISMATCH' | 'TAMPERED';
+  verificationStatus: VerificationStatus;
   warning: string | null;
   QRMismatch: boolean;
 }

@@ -1,5 +1,10 @@
 import { TOTAL_TOLERANCE } from '../types/Constant/index.js';
-import { ComparisonResult, InvoiceData, VerificationResult } from '../types/Invoice.js';
+import {
+  ComparisonResult,
+  InvoiceData,
+  VerificationResult,
+  VerificationStatus,
+} from '../types/Invoice.js';
 import { ApiUtility } from '../utility/ApiUtility.js';
 import { Logger } from '../utility/Logger.js';
 
@@ -108,31 +113,46 @@ export class InvoiceController {
   };
 
   static async verifyInvoiceAuthenticity(data: InvoiceData): Promise<VerificationResult> {
-    let error: string | null = null;
-    let status: 'VALID' | 'QR_MISMATCH' | 'TAMPERED' = 'VALID';
-
     try {
+      // Reject missing products before any other verification.
+      // This prevents an empty extraction from being marked VALID.
+      if (!data.products?.length) {
+        Logger.error('Invoice verification failed: products are missing or empty.');
+
+        return {
+          status: 'MISSING_PRODUCTS',
+          error: 'Invoice must contain at least one product.',
+        };
+      }
+
       const qrVerification = this.verifyAgainstQR(data);
 
       if (!qrVerification.isValid) {
-        status = 'QR_MISMATCH';
-        error = `QR verification failed: ${qrVerification.errors.join('; ')}`;
+        return {
+          status: 'QR_MISMATCH',
+          error: `QR verification failed: ${qrVerification.errors.join('; ')}`,
+        };
       }
 
       if (data.isTampered) {
-        status = 'TAMPERED';
-        error = 'AI flagged potential visual manipulation. Manual review recommended.';
+        return {
+          status: 'TAMPERED',
+          error: 'AI flagged potential visual manipulation. Manual review recommended.',
+        };
       }
+
+      return {
+        status: 'VALID',
+        error: null,
+      };
     } catch (err) {
       Logger.error('Error during invoice verification', err);
-      status = 'QR_MISMATCH';
-      error =
-        'Verification failed due to malformed invoice or QR data.' +
-        (err instanceof Error ? ` Error: ${err.message}` : '');
-    } finally {
+
       return {
-        status,
-        error,
+        status: 'QR_MISMATCH',
+        error:
+          'Verification failed due to malformed invoice or QR data.' +
+          (err instanceof Error ? ` Error: ${err.message}` : ''),
       };
     }
   }

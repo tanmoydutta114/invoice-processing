@@ -3,6 +3,8 @@ import 'winston-daily-rotate-file';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import path, { dirname } from 'path';
+import { LARGE_PAYLOAD_MESSAGE } from '../types/Constant/index.js';
+import AppEnv from './AppEnv.js';
 
 // Log directory
 const __filename = fileURLToPath(import.meta.url);
@@ -21,7 +23,7 @@ const ensureLogDirExists = (dir: string) => {
 const safeStringify = (obj: any, space: number = 2) => {
   const seen = new WeakMap();
 
-  return JSON.stringify(
+  const result = JSON.stringify(
     obj,
     (key, value) => {
       if (typeof value === 'object' && value !== null) {
@@ -32,6 +34,12 @@ const safeStringify = (obj: any, space: number = 2) => {
     },
     space,
   );
+
+  if (result && result.length > AppEnv.maxPayloadSize) {
+    return `${LARGE_PAYLOAD_MESSAGE} (Original size: ${result.length} characters)`;
+  }
+
+  return result;
 };
 
 // Custom log format (handles circular references)
@@ -90,7 +98,12 @@ export class Logger {
     ensureLogDirExists(MESSAGE_LOG_DIR); // Ensure messages folder exists
 
     const logFilePath = path.join(MESSAGE_LOG_DIR, `${new Date().toISOString().split('T')[0]}.log`);
-    const logEntry = `${new Date().toISOString()} | Room: ${roomId} | Sender: ${sender} | Message: ${text}\n`;
+    const safeText =
+      text.length > AppEnv.maxPayloadSize
+        ? `${LARGE_PAYLOAD_MESSAGE} (Original size: ${text.length} characters)`
+        : text;
+
+    const logEntry = `${new Date().toISOString()} | Room: ${roomId} | Sender: ${sender} | Message: ${safeText}\n`;
 
     // Append the log entry to the file
     fs.appendFile(logFilePath, logEntry, (err) => {

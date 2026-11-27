@@ -25,4 +25,8 @@ export default class EnvConfig {
   static get geminiSecondaryModel() {
     return process.env.GEMINI_SECONDARY_MODEL ?? '';
   }
+
+  static get maxPayloadSize() {
+    return parseInt(process.env.MAX_PAYLOAD_SIZE ?? '3000', 10);
+  }
 }
